@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise pour Fati !</title>
+    <style>
+        /* STYLE GLOBAL DU CONTENEUR */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0b0b0b;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #main-container {
+            width: 90%;
+            max-width: 400px;
+            height: 600px;
+            background: url("assets/bg.jpg") center/cover no-repeat;
+            border: 1px solid #333;
+            border-radius: 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            padding: 20px;
+        }
+        #main-container::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.65));
+            border-radius: 20px;
+            z-index: 0;
+        }
+        #main-container > * { position: relative; z-index: 1; }
+
+        /* ÉTAPE 1 : LE CADEAU */
+        #gift-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            gap: 10px;
+        }
+        #gift-screen p {
+            margin: 0;
+            line-height: 1.7;
+            letter-spacing: 0.6px;
+            word-spacing: 6px;
+            animation: textIn 0.6s ease-out;
+        }
+        #gift-screen p:nth-of-type(2) {
+            animation-delay: 0.12s;
+        }
+
+        .gift-icon {
+            font-size: 80px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+            filter: drop-shadow(0 0 10px #ff4081);
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .gift-zoom {
+            transform: scale(2.2);
+            opacity: 0;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        /* ÉTAPE 2 : LES MESSAGES (MODAL STYLE) */
+        #message-screen {
+            display: none;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        #message-screen.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ff4081;
+            animation: fadeIn 0.5s ease-in;
+            position: relative;
+            transform-origin: center;
+        }
+        #text-display {
+            white-space: pre-wrap;
+            word-spacing: 2px;
+            letter-spacing: 0.2px;
+        }
+        .message-box.pop {
+            animation: pop 0.35s ease-out;
+        }
+        .message-box.typing::after {
+            content: "";
+            position: absolute;
+            right: 18px;
+            bottom: 16px;
+            width: 10px;
+            height: 2px;
+            background: #ffb6d5;
+            animation: blink 0.8s steps(1) infinite;
+        }
+
+        .btn-next {
+            background-color: #ff4081;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,64,129,0.35); }
+
+        /* ÉTAPE FINALE */
+        #final-screen {
+            display: none;
+            animation: zoomIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        #final-screen.visible { opacity: 1; transform: scale(1); }
+
+        .confetti {
+            font-size: 50px;
+            margin-bottom: 20px;
+        }
+        .glass {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.35);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .sparkles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .spark {
+            position: absolute;
+            top: -20px;
+            width: 6px;
+            height: 12px;
+            background: linear-gradient(180deg, #fff2a8, #ff9bd5);
+            opacity: 0.8;
+            border-radius: 3px;
+            animation: fall 2.6s linear infinite;
+            filter: drop-shadow(0 0 8px rgba(255,200,120,0.7));
+        }
+        @keyframes fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(640px) rotate(180deg); opacity: 0; }
+        }
+
+        h1 { color: #ff4081; text-shadow: 0 0 10px rgba(255,64,129,0.5); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes textIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pop { 0% { transform: scale(0.98); } 100% { transform: scale(1); } }
+        @keyframes zoomIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="main-container">
+        <div class="sparkles" id="sparkles"></div>
+        
+        <div id="gift-screen">
+            <div class="gift-icon" id="giftIcon" onclick="startSurprise()">🎁</div>
+            <p>Fati, clique sur ton cadeau !</p>
+        </div>
+
+        <div id="message-screen">
+            <div class="message-box" id="messageBox">
+                <p id="text-display">Chargement du message...</p>
+            </div>
+            <button class="btn-next" onclick="nextMessage()">Clique pour continuer</button>
+        </div>
+
+        <div id="final-screen">
+            <div class="glass">
+                <div class="confetti">🥳🎂🎉</div>
+                <h1>Joyeux Anniversaire Fati !</h1>
+                <p>Un très joyeux anniversaire à la meilleure complice ! J'espère que cette nouvelle bougie t'apportera autant de joie que celle que tu distribues autour de toi. Merci d'être toujours là pour Prexy et d'être une personne aussi solaire. Prépare-toi à une année de folie, tu le mérites amplement. On fête ça dignement très bientôt.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const messages = [
+            "Salut Fati ! 👋",
+            "On voulait te préparer une petite surprise...",
+            "Parce que tu es quelqu'un de spécial pour nous.",
+            "Merci d'être une amie si incroyable pour ma chérie.",
+            "Et merci pour ta bonne humeur constante ! ✨",
+            "Attention... es-tu prête ?"
+        ];
+
+        let currentMsg = 0;
+        let typing = false;
+        const msgBox = document.getElementById('messageBox');
+        const giftIcon = document.getElementById('giftIcon');
+
+        function startSurprise() {
+            giftIcon.classList.add('gift-zoom');
+            setTimeout(() => {
+                document.getElementById('gift-screen').style.display = 'none';
+                const ms = document.getElementById('message-screen');
+                ms.style.display = 'block';
+                requestAnimationFrame(() => ms.classList.add('visible'));
+                updateMessage();
+            }, 250);
+        }
+
+        function typeMessage(text) {
+            typing = true;
+            msgBox.classList.add('typing');
+            const el = document.getElementById('text-display');
+            el.innerText = "";
+            let i = 0;
+            const timer = setInterval(() => {
+                el.innerText += text[i];
+                i++;
+                if (i >= text.length) {
+                    clearInterval(timer);
+                    typing = false;
+                    msgBox.classList.remove('typing');
+                }
+            }, 28);
+        }
+
+        function updateMessage() {
+            msgBox.classList.remove('pop');
+            void msgBox.offsetWidth;
+            msgBox.classList.add('pop');
+            typeMessage(messages[currentMsg]);
+        }
+
+        function nextMessage() {
+            if (typing) return;
+            currentMsg++;
+            if (currentMsg < messages.length) {
+                updateMessage();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('message-screen').style.display = 'none';
+            const fs = document.getElementById('final-screen');
+            fs.style.display = 'block';
+            requestAnimationFrame(() => fs.classList.add('visible'));
+            startSparkles();
+        }
+
+        function startSparkles() {
+            const box = document.getElementById('sparkles');
+            box.innerHTML = '';
+            for (let i = 0; i < 28; i++) {
+                const s = document.createElement('div');
+                s.className = 'spark';
+                s.style.left = Math.random() * 100 + '%';
+                s.style.animationDelay = (Math.random() * 1.8) + 's';
+                s.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+                s.style.opacity = 0.4 + Math.random() * 0.6;
+                box.appendChild(s);
+            }
+        }
+    </script>
+</body>
+</html>
